@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="panel" style="max-width: 600px; margin: 0 auto;">
+    <div class="panel-header">
+        <h3>Formulario de Inscripción de Personal</h3>
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_cedula">Número de Cédula/DNI:</label>
+            {{ form.cedula }}
+        </div>
+        <div class="form-group">
+            <label for="id_nombres">Nombres Completos:</label>
+            {{ form.nombres }}
+        </div>
+        <div class="form-group">
+            <label for="id_apellidos">Apellidos Completos:</label>
+            {{ form.apellidos }}
+        </div>
+        <div class="form-group">
+            <label>Foto de Perfil Base:</label>
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <button type="button" id="btn-upload" class="btn" style="background-color: var(--primary); padding: 5px 15px;"> Subir Archivo</button>
+                <button type="button" id="btn-camera" class="btn" style="background-color: var(--gray-border); color: var(--bg-dark); padding: 5px 15px;"> Usar Cámara Web</button>
+            </div>
+            
+            <!-- Modo Archivo -->
+            <div id="upload-container">
+                {{ form.foto_referencia }}
+            </div>
+            
+            <!-- Modo Cámara -->
+            <div id="camera-container" style="display: none; border: 2px dashed var(--gray-border); padding: 15px; border-radius: 6px; text-align: center; background: #fafafa;">
+                <video id="webcam-video" autoplay playsinline style="width: 100%; max-width: 320px; border-radius: 6px; border: 1px solid #ccc;"></video>
+                <canvas id="webcam-canvas" style="display: none;"></canvas>
+                <img id="webcam-preview" style="display: none; width: 100%; max-width: 320px; border-radius: 6px; border: 1px solid #ccc; margin: 0 auto;" />
+                
+                <div style="margin-top: 15px;">
+                    <button type="button" id="btn-capture" class="btn btn-danger"> Capturar</button>
+                    <button type="button" id="btn-retake" class="btn" style="display: none; background-color: var(--bg-sidebar);"> Repetir</button>
+                </div>
+            </div>
+        </div>
+        <div class="form-group" style="text-align: right;">
+            <a href="{% url 'persona_list' %}" style="margin-right: 15px; color: var(--text-muted); text-decoration: none;">Cancelar</a>
+            <button type="submit" class="btn">Guardar Ficha</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const btnUpload = document.getElementById('btn-upload');
+    const btnCamera = document.getElementById('btn-camera');
+    const uploadContainer = document.getElementById('upload-container');
+    const cameraContainer = document.getElementById('camera-container');
+    const video = document.getElementById('webcam-video');
+    const canvas = document.getElementById('webcam-canvas');
+    const preview = document.getElementById('webcam-preview');
+    const btnCapture = document.getElementById('btn-capture');
+    const btnRetake = document.getElementById('btn-retake');
+    const fileInput = document.getElementById('id_foto_referencia'); // ID auto-generado por Django
+    
+    let stream = null;
+
+    // Cambiar a modo Archivo
+    btnUpload.addEventListener('click', () => {
+        btnUpload.style.backgroundColor = 'var(--primary)';
+        btnUpload.style.color = 'var(--white)';
+        btnCamera.style.backgroundColor = 'var(--gray-border)';
+        btnCamera.style.color = 'var(--bg-dark)';
+        
+        uploadContainer.style.display = 'block';
+        cameraContainer.style.display = 'none';
+        stopCamera();
+    });
+
+    // Cambiar a modo Cámara
+    btnCamera.addEventListener('click', async () => {
+        btnCamera.style.backgroundColor = 'var(--primary)';
+        btnCamera.style.color = 'var(--white)';
+        btnUpload.style.backgroundColor = 'var(--gray-border)';
+        btnUpload.style.color = 'var(--bg-dark)';
+        
+        uploadContainer.style.display = 'none';
+        cameraContainer.style.display = 'block';
+        
+        preview.style.display = 'none';
+        video.style.display = 'inline-block';
+        btnCapture.style.display = 'inline-block';
+        btnRetake.style.display = 'none';
+        
+        await startCamera();
+    });
+
+    // Iniciar cámara web
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+        } catch (err) {
+            alert("No se pudo acceder a la cámara web: " + err.message);
+        }
+    }
+
+    // Detener cámara web
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    // Capturar Foto
+    btnCapture.addEventListener('click', () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Convertir frame a archivo JPG
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        preview.src = dataUrl;
+        
+        // Inyectar la foto en el input file oculto de Django
+        let file = dataURLtoFile(dataUrl, 'captura_webcam.jpg');
+        let dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        fileInput.files = dataTransfer.files;
+        
+        // Cambiar vista a preview
+        video.style.display = 'none';
+        preview.style.display = 'inline-block';
+        btnCapture.style.display = 'none';
+        btnRetake.style.display = 'inline-block';
+        stopCamera();
+    });
+
+    // Volver a tomar foto
+    btnRetake.addEventListener('click', async () => {
+        preview.style.display = 'none';
+        video.style.display = 'inline-block';
+        btnCapture.style.display = 'inline-block';
+        btnRetake.style.display = 'none';
+        // Limpiar el input
+        fileInput.value = '';
+        await startCamera();
+    });
+
+    // Helper: Convertir Base64 a File Blob
+    function dataURLtoFile(dataurl, filename) {
+        let arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+            bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+        while(n--){
+            u8arr[n] = bstr.charCodeAt(n);
+        }
+        return new File([u8arr], filename, {type:mime});
+    }
+</script>
+{% endblock %}

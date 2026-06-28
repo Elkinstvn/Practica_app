@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 25px;">
+    <h2>Captura Automatizada de Dataset de Rostro</h2>
+    <p style="color: var(--text-muted);">Persona: {{ persona.apellidos }} {{ persona.nombres }}</p>
+    <p>Solicite al usuario mirar fíjamente al lente óptico y realizar leves movimientos de cabeza.</p>
+</div>
+<div class="video-box">
+    <img src="{% url 'capture_feed' persona.id %}" class="video-feed" alt="Procesamiento Finalizado">
+</div>
+<div style="text-align: center; margin-top: 30px;">
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 15px;">
+        <em>Nota: El video se detendrá automáticamente tras capturar 30 muestras.</em>
+    </p>
+    <a href="{% url 'train_model' %}" class="btn" style="background-color: var(--success); color: white; font-size: 1.1rem; padding: 12px 30px; font-weight: bold; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
+         Finalizar Captura y Entrenar IA
+    </a>
+</div>
+{% endblock %}

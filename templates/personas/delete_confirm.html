@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="panel" style="max-width: 500px; margin: 50px auto; text-align: center;">
+    <div class="panel-header" style="background-color: var(--danger); color: white;">
+        <h3 style="color: white; margin: 0;">Confirmar Eliminación</h3>
+    </div>
+    <div style="padding: 30px;">
+        <p style="font-size: 1.1rem; margin-bottom: 20px;">
+            ¿Estás seguro que deseas eliminar a <strong>{{ persona.nombres }} {{ persona.apellidos }}</strong>?
+        </p>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">
+            Esta acción eliminará su registro de la base de datos, su historial de asistencias y sus fotos de entrenamiento. No se puede deshacer.
+        </p>
+        <form method="POST">
+            {% csrf_token %}
+            <a href="{% url 'persona_list' %}" class="btn" style="background-color: var(--gray-border); color: var(--bg-dark); margin-right: 10px;">Cancelar</a>
+            <button type="submit" class="btn btn-danger">Sí, Eliminar Permanentemente</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

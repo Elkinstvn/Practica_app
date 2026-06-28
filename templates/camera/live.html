@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+<div
+    style="text-align: center; margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
+    <h2
+        style="color: #f8fafc; margin-bottom: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 12px; letter-spacing: -0.5px;">
+        <span style="font-size: 1.8rem;"></span> Escáner Biométrico IA
+    </h2>
+    <p style="color: #94a3b8; font-size: 1.1rem; margin: 0; font-weight: 300;">Posicione su rostro frente al sensor
+        óptico para procesar el ingreso automatizado.</p>
+</div>
+
+<div class="video-box"
+    style="box-shadow: 0 0 20px rgba(56, 189, 248, 0.15); border: 1px solid #334155; border-radius: 12px; overflow: hidden; background: #000; padding: 0;">
+    <img src="{% url 'video_feed' %}" class="video-feed" alt="Streaming de video deshabilitado"
+        style="border-radius: 10px; display: block; width: 100%;">
+</div>
+
+<div class="panel"
+    style="max-width: 760px; margin: 40px auto 0 auto; border: 1px solid #334155; overflow: hidden; background: #0f172a; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); padding: 0;">
+    <div class="panel-header"
+        style="background: #1e293b; border-bottom: 1px solid #334155; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; gap: 8px;">
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #ef4444;"></div>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #f59e0b;"></div>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #10b981;"></div>
+        </div>
+        <h3
+            style="color: #cbd5e1; margin: 0; font-size: 0.85rem; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; letter-spacing: 1.5px; opacity: 0.8;">
+            TERMINAL_DE_RECONOCIMIENTO</h3>
+        <div style="width: 44px;"></div> </div>
+    <div id="live-logs"
+        style="padding: 20px; background: #0f172a; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; height: 240px; overflow-y: auto; font-size: 0.95rem; line-height: 1.7; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);">
+        <span style="color: #3b82f6;">[SYS]</span> Inicializando subsistema de visión computacional...<br>
+        <span style="color: #3b82f6;">[SYS]</span> Calibrando sensor óptico...<br><br>
+    </div>
+</div>
+
+<script>
+    let lastLogHtml = '';
+    // Polling asíncrono para traer los últimos logs de reconocimiento facial sin recargar la página
+    setInterval(() => {
+        fetch("{% url 'ajax_logs' %}")
+            .then(response => response.json())
+            .then(data => {
+                const logsDiv = document.getElementById('live-logs');
+                if (data.logs) {
+                    let htmlContent = '<div style="margin-bottom: 15px;"><span style="color: #3b82f6; font-weight: bold;">[SYS]</span> <span style="color: #94a3b8;">Motor de Inteligencia Artificial en línea. Monitoreando...</span></div>';
+
+                    data.logs.forEach(log => {
+                        // Evaluación cromática condicional según el mensaje enviado por el backend
+                        let iconColor = '#10b981'; // Verde por defecto para registros nuevos
+                        let tagText = '[AUTH]';
+
+                        if (log.mensaje.includes('Ya marcó')) {
+                            iconColor = '#f59e0b'; // Ámbar/Amarillo para advertencias de duplicado
+                            tagText = '[WARN]';
+                        } else if (log.mensaje.includes('Fuera de horario')) {
+                            iconColor = '#ef4444'; // Rojo para restricciones de tiempo extemporáneas
+                            tagText = '[FAIL]';
+                        }
+
+                        htmlContent += `
+                            <div style="margin-bottom: 8px; padding-left: 12px; border-left: 3px solid ${iconColor}; background: rgba(255,255,255,0.02); padding-top: 4px; padding-bottom: 4px;">
+                                <span style="color: #64748b; margin-right: 10px;">[${log.hora}]</span> 
+                                <span style="color: ${iconColor}; font-weight: bold; margin-right: 8px;">${tagText}</span> 
+                                <span style="color: #e2e8f0; margin-right: 8px;">${log.mensaje}:</span> 
+                                <span style="color: #38bdf8; font-weight: bold; margin-right: 5px;">${log.nombre}</span> 
+                                <span style="color: #64748b; font-size: 0.85em;">(ID: ${log.cedula})</span>
+                            </div>
+                        `;
+                    });
+
+                    // Solo actualiza si hay cambios para evitar parpadeos visuales molestos
+                    if (lastLogHtml !== htmlContent) {
+                        logsDiv.innerHTML = htmlContent;
+                        logsDiv.scrollTop = logsDiv.scrollHeight; // Auto-scroll dinámico hacia abajo
+                        lastLogHtml = htmlContent;
+                    }
+                }
+            })
+            .catch(error => console.error("Error fetching logs:", error));
+    }, 1500); // Consulta cada 1.5 segundos
+</script>
+{% endblock %}

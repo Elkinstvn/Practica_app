@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="panel">
+    <div class="panel-header">
+        <h3>Historial Completo de Asistencias Procesadas</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Identificación</th>
+                <th>Usuario</th>
+                <th>Fecha de Acceso</th>
+                <th>Hora de ingreso</th>
+                <th>Hora de salida</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for asistencia in asistencias %}
+            <tr>
+                <td>{{ asistencia.persona.cedula }}</td>
+                <td>{{ asistencia.persona.apellidos }} {{ asistencia.persona.nombres }}</td>
+                <td>{{ asistencia.fecha|date:"d/m/Y" }}</td>
+                <td>{{ asistencia.hora|time:"H:i:s" }}</td>
+                <td>{% if asistencia.hora_salida %}{{ asistencia.hora_salida|time:"H:i:s" }}{% else %}—{% endif %}</td>
+                <td>
+                    {% if asistencia.estado == 'Presente' %}
+                        <span style="background-color: #d1e7dd; color: #0f5132; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
+                            {{ asistencia.estado }}
+                        </span>
+                    {% elif asistencia.estado == 'Atraso' %}
+                        <span style="background-color: #fff3cd; color: #664d03; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
+                            {{ asistencia.estado }}
+                        </span>
+                    {% elif asistencia.estado == 'Ausente' %}
+                        <span style="background-color: #f8d7da; color: #842029; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
+                            {{ asistencia.estado }}
+                        </span>
+                    {% else %}
+                        <span style="background-color: #e2e3e5; color: #41464b; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
+                            {{ asistencia.estado }}
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">No se han procesado marcaciones de asistencia en el sistema.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

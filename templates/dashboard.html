@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="kpi-grid">
+    <div class="card">
+        <h3>Total Registrados</h3>
+        <div class="value">{{ total_personas }}</div>
+    </div>
+    <div class="card">
+        <h3>Asistencias Hoy</h3>
+        <div class="value" id="kpi-hoy">{{ asistencias_hoy_count }}</div>
+    </div>
+    <div class="card">
+        <h3>Marcaciones Totales</h3>
+        <div class="value">{{ total_asistencias }}</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Monitoreo Analítico de Asistencias Semanales</h3>
+    </div>
+    <div style="padding: 24px;">
+        <canvas id="attendanceChart" width="400" height="150"></canvas>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Últimas Marcaciones del Día</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Identificación</th>
+                <th>Persona</th>
+                <th>Hora de ingreso</th>
+                <th>Hora de salida</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="live-dashboard-table">
+            {% for registro in ultimas_asistencias %}
+            <tr>
+                <td>{{ registro.persona.cedula }}</td>
+                <td>{{ registro.persona.apellidos }} {{ registro.persona.nombres }}</td>
+                <td>{{ registro.hora|time:"H:i:s" }}</td>
+                <td>{% if registro.hora_salida %}{{ registro.hora_salida|time:"H:i:s" }}{% else %}—{% endif %}</td>
+                <td>
+                    {% if registro.estado == 'Presente' %}
+                        <span style="color: #0f5132; font-weight: bold;"> Presente</span>
+                    {% elif registro.estado == 'Atraso' %}
+                        <span style="color: #b58105; font-weight: bold;"> Atraso</span>
+                    {% elif registro.estado == 'Ausente' %}
+                        <span style="color: #842029; font-weight: bold;"> Ausente</span>
+                    {% else %}
+                        <span style="color: var(--text-muted); font-weight: bold;"> {{ registro.estado }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                    No existen accesos registrados en la fecha actual.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    let lastTableHtml = '';
+    
+    // Polling asíncrono para actualizar KPIs y estados en tiempo real
+    setInterval(() => {
+        fetch("{% url 'ajax_dashboard' %}")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('kpi-hoy').innerText = data.asistencias_hoy_count;
+
+                const tableBody = document.getElementById('live-dashboard-table');
+                let rowsHtml = '';
+
+                // CORRECCIÓN: Si hay marcaciones, construimos las filas dinámicamente
+                if (data.ultimas_asistencias && data.ultimas_asistencias.length > 0) {
+                    data.ultimas_asistencias.forEach(reg => {
+                        let estadoHtml = '';
+                        if (reg.estado === 'Presente') {
+                            estadoHtml = `<span style="color: #0f5132; font-weight: bold;">● Presente</span>`;
+                        } else if (reg.estado === 'Atraso') {
+                            estadoHtml = `<span style="color: #b58105; font-weight: bold;">● Atraso</span>`;
+                        } else if (reg.estado === 'Ausente') {
+                            estadoHtml = `<span style="color: #842029; font-weight: bold;">● Ausente</span>`;
+                        } else {
+                            estadoHtml = `<span style="color: var(--text-muted); font-weight: bold;">● ${reg.estado}</span>`;
+                        }
+
+                        rowsHtml += `<tr>
+                            <td>${reg.cedula}</td>
+                            <td>${reg.nombre_completo}</td>
+                            <td>${reg.hora}</td>
+                            <td>${reg.hora_salida ? reg.hora_salida : '—'}</td>
+                            <td>${estadoHtml}</td>
+                        </tr>`;
+                    });
+                } else {
+                    // CORRECCIÓN EXTRA: Si la respuesta AJAX está vacía, forzamos la fila informativa en el HTML
+                    rowsHtml = `<tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                            No existen accesos registrados en la fecha actual.
+                        </td>
+                    </tr>`;
+                }
+
+                // Solo renderiza en el DOM si el contenido realmente cambió
+                if (lastTableHtml !== rowsHtml) {
+                    tableBody.innerHTML = rowsHtml;
+                    lastTableHtml = rowsHtml;
+                }
+            })
+            .catch(error => console.error("Error fetching dashboard data:", error));
+    }, 2000);
+
+    // Inyección ordenada de datos para Chart.js
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ dias_labels|safe }},
+            datasets: [{
+                label: 'Marcaciones de Rostros por Día',
+                data: {{ conteos_dias|safe }},
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+</script>
+{% endblock %}

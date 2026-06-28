@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Asistencia Facial</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">Asistencias Facial</div>
+        <ul class="menu">
+            <li><a href="{% url 'dashboard' %}"> Dashboard</a></li>
+            <li><a href="{% url 'persona_list' %}"> Usuarios</a></li>
+            <li><a href="{% url 'asistencia_list' %}"> Historial Asistencias</a></li>
+            <li><a href="{% url 'live_stream' %}"> Cámara en Vivo</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="navbar">
+            <h2>Sistema Inteligente de Asistencia </h2>
+        </header>
+
+        <section class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 15px; margin-bottom: 20px; border-radius: 6px; background-color: #d1e7dd; color: #0f5132; font-weight: 500;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </section>
+    </main>
+
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
