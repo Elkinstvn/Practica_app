@@ -47,13 +47,13 @@
                 <td>{% if registro.hora_salida %}{{ registro.hora_salida|time:"H:i:s" }}{% else %}—{% endif %}</td>
                 <td>
                     {% if registro.estado == 'Presente' %}
-                        <span style="color: #0f5132; font-weight: bold;"> Presente</span>
+                        <span class="badge badge-presente">Presente</span>
                     {% elif registro.estado == 'Atraso' %}
-                        <span style="color: #b58105; font-weight: bold;"> Atraso</span>
+                        <span class="badge badge-atraso">Atraso</span>
                     {% elif registro.estado == 'Ausente' %}
-                        <span style="color: #842029; font-weight: bold;"> Ausente</span>
+                        <span class="badge badge-ausente">Ausente</span>
                     {% else %}
-                        <span style="color: var(--text-muted); font-weight: bold;"> {{ registro.estado }}</span>
+                        <span class="badge" style="background-color: var(--border-color); color: var(--secondary);">{{ registro.estado }}</span>
                     {% endif %}
                 </td>
             </tr>
@@ -86,13 +86,13 @@
                     data.ultimas_asistencias.forEach(reg => {
                         let estadoHtml = '';
                         if (reg.estado === 'Presente') {
-                            estadoHtml = `<span style="color: #0f5132; font-weight: bold;">● Presente</span>`;
+                            estadoHtml = `<span class="badge badge-presente">Presente</span>`;
                         } else if (reg.estado === 'Atraso') {
-                            estadoHtml = `<span style="color: #b58105; font-weight: bold;">● Atraso</span>`;
+                            estadoHtml = `<span class="badge badge-atraso">Atraso</span>`;
                         } else if (reg.estado === 'Ausente') {
-                            estadoHtml = `<span style="color: #842029; font-weight: bold;">● Ausente</span>`;
+                            estadoHtml = `<span class="badge badge-ausente">Ausente</span>`;
                         } else {
-                            estadoHtml = `<span style="color: var(--text-muted); font-weight: bold;">● ${reg.estado}</span>`;
+                            estadoHtml = `<span class="badge" style="background-color: var(--border-color); color: var(--secondary);">${reg.estado}</span>`;
                         }
 
                         rowsHtml += `<tr>
@@ -104,7 +104,6 @@
                         </tr>`;
                     });
                 } else {
-                    // CORRECCIÓN EXTRA: Si la respuesta AJAX está vacía, forzamos la fila informativa en el HTML
                     rowsHtml = `<tr>
                         <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
                             No existen accesos registrados en la fecha actual.

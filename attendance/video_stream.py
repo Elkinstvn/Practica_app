@@ -51,22 +51,26 @@ class RealTimeBiometricStream:
                 break
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            faces = self.detector.detectMultiScale(gray, scaleFactor=1.2, minNeighbors=5, minSize=(100,100))
+            # Parámetros balanceados: minSize=90x90 para dar rango de movimiento, scaleFactor=1.1 para precisión
+            faces = self.detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(90, 90))
 
             for (x, y, w, h) in faces:
                 cv2.rectangle(frame, (x, y), (x+w, y+h), (255, 99, 37), 2)
                 
                 if self.model_loaded:
                     label_id, confidence = self.recognizer.predict(gray[y:y+h, x:x+w])
+                    # Debug en consola para calibrar el umbral en tiempo real
+                    print(f"[IA] ID detectado: {label_id} | Distancia (Confianza): {confidence:.2f}")
                     
-                    if confidence < 72:
+                    if confidence < 48:
                         try:
                             persona = Persona.objects.get(id=label_id)
                             nombre_display = f"{persona.apellidos} {persona.nombres}"
                             
                             exactitud = round(100 - (confidence / 2))
                             if exactitud < 0: exactitud = 10
-                            conf_text = f"{exactitud}%"
+                            # Mostramos la distancia cruda también en pantalla para calibrar
+                            conf_text = f"{exactitud}% (Dist: {int(confidence)})"
                             
                             # -------------------------------------------------------------
                             # CÁLCULO LOGÍSTICO DEL DÍA OPERATIVO SEGÚN HORA DE CORTE

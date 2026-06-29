@@ -25,21 +25,13 @@
                 <td>{% if asistencia.hora_salida %}{{ asistencia.hora_salida|time:"H:i:s" }}{% else %}—{% endif %}</td>
                 <td>
                     {% if asistencia.estado == 'Presente' %}
-                        <span style="background-color: #d1e7dd; color: #0f5132; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
-                            {{ asistencia.estado }}
-                        </span>
+                        <span class="badge badge-presente">{{ asistencia.estado }}</span>
                     {% elif asistencia.estado == 'Atraso' %}
-                        <span style="background-color: #fff3cd; color: #664d03; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
-                            {{ asistencia.estado }}
-                        </span>
+                        <span class="badge badge-atraso">{{ asistencia.estado }}</span>
                     {% elif asistencia.estado == 'Ausente' %}
-                        <span style="background-color: #f8d7da; color: #842029; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
-                            {{ asistencia.estado }}
-                        </span>
+                        <span class="badge badge-ausente">{{ asistencia.estado }}</span>
                     {% else %}
-                        <span style="background-color: #e2e3e5; color: #41464b; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block;">
-                            {{ asistencia.estado }}
-                        </span>
+                        <span class="badge" style="background-color: var(--border-color); color: var(--secondary);">{{ asistencia.estado }}</span>
                     {% endif %}
                 </td>
             </tr>

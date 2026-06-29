@@ -5,30 +5,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Control de Asistencia Facial</title>
+    <!-- Tipografía profesional de alta legibilidad -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="brand">Asistencias Facial</div>
+    <!-- Overlay para dispositivos móviles -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="brand">Control Biometrico</div>
         <ul class="menu">
-            <li><a href="{% url 'dashboard' %}"> Dashboard</a></li>
-            <li><a href="{% url 'persona_list' %}"> Usuarios</a></li>
-            <li><a href="{% url 'asistencia_list' %}"> Historial Asistencias</a></li>
-            <li><a href="{% url 'live_stream' %}"> Cámara en Vivo</a></li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'persona_list' %}">Usuarios</a></li>
+            <li><a href="{% url 'asistencia_list' %}">Historial Asistencias</a></li>
+            <li><a href="{% url 'live_stream' %}">Camara en Vivo</a></li>
         </ul>
     </aside>
 
     <main class="main-content">
         <header class="navbar">
-            <h2>Sistema Inteligente de Asistencia </h2>
+            <button id="sidebar-toggle" class="menu-toggle" aria-label="Abrir menu de navegacion">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <h2>Sistema de Asistencia</h2>
         </header>
 
         <section class="container">
             {% if messages %}
                 {% for message in messages %}
-                    <div style="padding: 15px; margin-bottom: 20px; border-radius: 6px; background-color: #d1e7dd; color: #0f5132; font-weight: 500;">
+                    <div class="alert-message">
                         {{ message }}
                     </div>
                 {% endfor %}

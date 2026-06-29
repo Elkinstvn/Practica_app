@@ -54,7 +54,12 @@ def persona_list_view(request):
     return render(request, 'personas/list.html', {'personas': personas})
 
 def persona_delete_view(request, persona_id):
-    persona = get_object_or_404(Persona, id=persona_id)
+    try:
+        persona = Persona.objects.get(id=persona_id)
+    except Persona.DoesNotExist:
+        messages.warning(request, "El usuario que intenta eliminar ya no existe o ya fue eliminado.")
+        return redirect('persona_list')
+
     if request.method == 'POST':
         dataset_dir = os.path.join(settings.BASE_DIR, 'data', 'datasets')
         for f in glob.glob(os.path.join(dataset_dir, f"User.{persona.id}.*.jpg")):
@@ -63,8 +68,9 @@ def persona_delete_view(request, persona_id):
             except OSError:
                 pass
         
+        nombre_completo = f"{persona.nombres} {persona.apellidos}"
         persona.delete()
-        messages.success(request, f"Se ha eliminado a {persona.nombres} {persona.apellidos} y sus datos biométricos del sistema.")
+        messages.success(request, f"Se ha eliminado a {nombre_completo} y sus datos biométricos del sistema.")
         return redirect('persona_list')
         
     return render(request, 'personas/delete_confirm.html', {'persona': persona})
