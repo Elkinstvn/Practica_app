@@ -16,16 +16,16 @@ LIVE_LOGS_CACHE = []
 HORA_REINICIO_SISTEMA = 4  
 
 # NUEVA: Hora máxima permitida para marcar 'Presente'. Pasado este tiempo es 'Atraso'
-HORA_LIMITE_ENTRADA = "08:05:00"  # Cambia esta hora según tu política de la empresa
+HORA_LIMITE_ENTRADA = "16:05:00"  # Cambia esta hora según tu política de la empresa
 
 HORA_ENTRADA_PRUEBA = None  # Poner un string como "08:15:00" solo para pruebas. None = hora real del sistema.
-HORA_SALIDA_PRUEBA  = "16:43:00"  # Poner un string como "17:00:00" solo para pruebas. None = hora real del sistema.
 # ==============================================================================
 
 class RealTimeBiometricStream:
     """
     Orquesta la captura, procesamiento de detección, evaluación predictiva
     del modelo entrenado LBPH e inserción automática de transacciones de asistencia.
+    Solo procesa los ingresos al sistema.
     """
     def __init__(self):
         self.video = cv2.VideoCapture(0, cv2.CAP_DSHOW)
@@ -118,52 +118,19 @@ class RealTimeBiometricStream:
                                 }
                                 LIVE_LOGS_CACHE.append(log_entry)
                             else:
-                                # -------------------------------------------------------------
-                                # SALIDA
-                                # -------------------------------------------------------------
-                                if HORA_SALIDA_PRUEBA:
-                                    hora_salida = datetime.datetime.strptime(HORA_SALIDA_PRUEBA, "%H:%M:%S").time()
-                                else:
-                                    hora_salida = momento_actual.time()
-                                
-                                # Margen de seguridad de 10 segundos
-                                t_ingreso = (asistencia_existente.hora.hour * 3600 + 
-                                             asistencia_existente.hora.minute * 60 + 
-                                             asistencia_existente.hora.second)
-                                t_actual = (hora_salida.hour * 3600 + 
-                                            hora_salida.minute * 60 + 
-                                            hora_salida.second)
-                                
-                                if t_actual < t_ingreso:
-                                    t_actual += 86400  # 24 horas en segundos
-
-                                if t_actual - t_ingreso > 10:
-                                    asistencia_existente.hora_salida = hora_salida
-                                    asistencia_existente.save()
-                                    
-                                    log_entry = {
-                                        'cedula': persona.cedula,
-                                        'nombre': nombre_display,
-                                        'hora': hora_salida.strftime("%H:%M:%S"),
-                                        'mensaje': 'Salida registrada'
-                                    }
-                                    if (len(LIVE_LOGS_CACHE) == 0 or 
-                                        LIVE_LOGS_CACHE[-1]['nombre'] != log_entry['nombre'] or 
-                                        LIVE_LOGS_CACHE[-1]['mensaje'] != log_entry['mensaje'] or 
-                                        LIVE_LOGS_CACHE[-1]['hora'] != log_entry['hora']):
-                                        LIVE_LOGS_CACHE.append(log_entry)
-                                else:
-                                    log_entry = {
-                                        'cedula': persona.cedula,
-                                        'nombre': nombre_display,
-                                        'hora': hora_salida.strftime("%H:%M:%S"),
-                                        'mensaje': 'Ya marcó ingreso'
-                                    }
-                                    if (len(LIVE_LOGS_CACHE) == 0 or 
-                                        LIVE_LOGS_CACHE[-1]['nombre'] != log_entry['nombre'] or 
-                                        LIVE_LOGS_CACHE[-1]['mensaje'] != log_entry['mensaje']):
-                                        LIVE_LOGS_CACHE.append(log_entry)
-                                
+                                # Notificación visual para no saturar si ya marcó ingreso
+                                log_entry = {
+                                    'cedula': persona.cedula,
+                                    'nombre': nombre_display,
+                                    'hora': momento_actual.strftime("%H:%M:%S"),
+                                    'mensaje': 'Ya marcó ingreso'
+                                }
+                                if (len(LIVE_LOGS_CACHE) == 0 or 
+                                    LIVE_LOGS_CACHE[-1]['nombre'] != log_entry['nombre'] or 
+                                    LIVE_LOGS_CACHE[-1]['mensaje'] != log_entry['mensaje']):
+                                    LIVE_LOGS_CACHE.append(log_entry)
+                            
+                            # Limpieza del cache de logs para no saturar memoria RAM
                             if len(LIVE_LOGS_CACHE) > 8:
                                 LIVE_LOGS_CACHE.pop(0)
                                     

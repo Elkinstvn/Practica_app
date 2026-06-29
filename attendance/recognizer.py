@@ -49,4 +49,4 @@ class BiometricModelTrainer:
         save_path = os.path.join(self.trainer_dir, 'trainer.yml')
         self.recognizer.write(save_path)
 
-        return f"Éxito: Modelo IA entrenado correctamente. Rostros procesados: {len(np.unique(ids))}"
+        return f"Éxito: Modelo IA entrenado correctamente. Etapas procesados: {len(np.unique(ids))}"

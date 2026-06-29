@@ -34,7 +34,6 @@
                 <th>Identificación</th>
                 <th>Persona</th>
                 <th>Hora de ingreso</th>
-                <th>Hora de salida</th>
                 <th>Estado</th>
             </tr>
         </thead>
@@ -44,7 +43,6 @@
                 <td>{{ registro.persona.cedula }}</td>
                 <td>{{ registro.persona.apellidos }} {{ registro.persona.nombres }}</td>
                 <td>{{ registro.hora|time:"H:i:s" }}</td>
-                <td>{% if registro.hora_salida %}{{ registro.hora_salida|time:"H:i:s" }}{% else %}—{% endif %}</td>
                 <td>
                     {% if registro.estado == 'Presente' %}
                         <span class="badge badge-presente">Presente</span>
@@ -59,7 +57,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
                     No existen accesos registrados en la fecha actual.
                 </td>
             </tr>
@@ -81,7 +79,7 @@
                 const tableBody = document.getElementById('live-dashboard-table');
                 let rowsHtml = '';
 
-                // CORRECCIÓN: Si hay marcaciones, construimos las filas dinámicamente
+                // Construimos las filas dinámicamente
                 if (data.ultimas_asistencias && data.ultimas_asistencias.length > 0) {
                     data.ultimas_asistencias.forEach(reg => {
                         let estadoHtml = '';
@@ -99,13 +97,12 @@
                             <td>${reg.cedula}</td>
                             <td>${reg.nombre_completo}</td>
                             <td>${reg.hora}</td>
-                            <td>${reg.hora_salida ? reg.hora_salida : '—'}</td>
                             <td>${estadoHtml}</td>
                         </tr>`;
                     });
                 } else {
                     rowsHtml = `<tr>
-                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
                             No existen accesos registrados en la fecha actual.
                         </td>
                     </tr>`;
